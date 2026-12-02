@@ -1,0 +1,13 @@
+.git/
+**/node_modules/
+**/__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+hcl-capital-trust-—-underwriting-&-risk-workbench/dist/
+hcl-capital-trust-—-underwriting-&-risk-workbench/build/

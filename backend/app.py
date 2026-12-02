@@ -6,6 +6,7 @@ and the HCL Capital Trust Underwriting & Risk Workbench React frontend.
 from __future__ import annotations
 
 import io
+import os
 from pathlib import Path
 from typing import Any
 
@@ -21,7 +22,15 @@ from ml_pipeline import (
 )
 from train_models import BUNDLE_PATH, CLEANED_CSV_PATH, ROOT_DIR, train_and_save
 
-FRONTEND_DIST = ROOT_DIR / "hcl-capital-trust-—-underwriting-&-risk-workbench" / "dist"
+FRONTEND_DIST = (
+    Path(os.environ["FRONTEND_DIST"])
+    if os.environ.get("FRONTEND_DIST")
+    else (
+        ROOT_DIR / "dist"
+        if (ROOT_DIR / "dist").exists()
+        else ROOT_DIR / "hcl-capital-trust-—-underwriting-&-risk-workbench" / "dist"
+    )
+)
 
 app = Flask(
     __name__,
@@ -49,11 +58,28 @@ ACTIVE_DATASET: dict[str, Any] = {
 }
 
 
+def _allowed_origins() -> set[str]:
+    origins = {
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://localhost:5000",
+        "http://127.0.0.1:5000",
+    }
+    for env_key in ("APP_URL", "SITE_URL"):
+        val = os.environ.get(env_key, "").strip().rstrip("/")
+        if val:
+            origins.add(val)
+    return origins
+
+
 @app.after_request
 def add_cors_headers(response):
-    response.headers["Access-Control-Allow-Origin"] = "*"
-    response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
-    response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+    origin = request.headers.get("Origin", "").strip().rstrip("/")
+    if origin and origin in _allowed_origins():
+        response.headers["Access-Control-Allow-Origin"] = origin
+        response.headers["Vary"] = "Origin"
+        response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
+        response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
     return response
 
 
@@ -291,6 +317,8 @@ def serve_frontend(path: str):
 
 
 if __name__ == "__main__":
+    host = os.environ.get("HOST", "0.0.0.0")
+    port = int(os.environ.get("PORT", 5000))
     print(f"Loaded ML Bundle: {MODEL_BUNDLE['classifier_name']} & {MODEL_BUNDLE['regressor_name']}")
     print(f"Active Dataset: {ACTIVE_DATASET['sourceName']} ({ACTIVE_DATASET['cleanRows']} clean rows)")
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    app.run(host=host, port=port, debug=False)
