@@ -1,4 +1,6 @@
-# HCL Capital Trust — Finance Credit Risk Prediction & Underwriting Workbench
+# hcl_capital_trust — HCL Capital Trust Finance Credit Risk & Underwriting Workbench
+
+> This is my first ML project: manually cleaning raw financial data, engineering predictive features, and creating a full-stack credit risk prediction model for finance underwriting.
 
 An end-to-end machine learning credit-risk system combining raw data cleaning, 38-feature engineering, scikit-learn classification & regression pipelines, a Flask REST API, a standalone CLI predictor, and a React/Vite Underwriting Workbench.
 
